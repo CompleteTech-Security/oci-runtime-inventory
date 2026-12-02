@@ -1,0 +1,18 @@
+{
+ "outputs": {
+  "card.svg": {
+   "bytes": 23888,
+   "fingerprint": "5b9cba3c145b035a38ac1f06d9535305c280dc7a92a2d2060795ba9be42e893c",
+   "repository_id": 1433699811,
+   "sha256": "e2235fb6c284f75a11303af82a1376071eeeb29d60930e0c45deb65333d639ca",
+   "staged_description": {
+    "live_description_sha256": "c62aacc68be066b31b0238bfcec4e8d2bd8e66766296b1ba1ad590f49e251113",
+    "sha256": "e8d88e3f22437ffefe0168ab64590429d654f9b6240e8288edc2562234c5998e",
+    "text": "Check saved OCI image and SBOM inventories with offline parsing and digest reporting with the CompleteTech LLC checker."
+   }
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}
