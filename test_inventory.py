@@ -6,8 +6,6 @@ import io
 import json
 import os
 from pathlib import Path
-import subprocess
-import sys
 import tarfile
 import tempfile
 import unittest
@@ -314,7 +312,7 @@ class InventoryTests(unittest.TestCase):
                 self.assertEqual(2, code)
                 self.assertFalse(json.loads(out)["complete"])
 
-    def test_output_protection_no_clobber_and_standalone_copy(self):
+    def test_output_protection_and_no_clobber(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "image.tar"
@@ -329,10 +327,6 @@ class InventoryTests(unittest.TestCase):
             output.write_text("preserve", encoding="utf-8")
             self.assertEqual(2, self.cli("--archive", str(source), "--output", str(output))[0])
             self.assertEqual("preserve", output.read_text(encoding="utf-8"))
-            checker = root / "checker.py"
-            checker.write_bytes(Path(c.__file__).read_bytes())
-            result = subprocess.run([sys.executable, str(checker), "--archive", str(source)], capture_output=True, text=True, check=True)
-            self.assertTrue(json.loads(result.stdout)["complete"])
 
     def test_interruptions_do_not_append_second_report_or_retry_publication(self):
         with tempfile.TemporaryDirectory() as directory:

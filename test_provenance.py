@@ -13,6 +13,7 @@ import unittest
 from unittest import mock
 
 import oci_runtime_inventory as c
+from test_inventory import docker_archive, package, tar_bytes
 
 
 class ProvenanceTests(unittest.TestCase):
@@ -90,7 +91,9 @@ class ProvenanceTests(unittest.TestCase):
             copied = Path(directory) / "inventory.py"
             shutil.copyfile(c.__file__, copied)
             copied.write_bytes(copied.read_bytes() + b"\n# synthetic copy\n")
-            source = Path(__file__).parent / "examples/inventory.sbom.json"
+            archive = Path(directory) / "image.tar"
+            archive.write_bytes(docker_archive([tar_bytes([("app/package.json", package())])]))
+            sbom = Path(__file__).parent / "examples/inventory.sbom.json"
             paths = [copied]
             link = Path(directory) / "link.py"
             try:
@@ -99,9 +102,15 @@ class ProvenanceTests(unittest.TestCase):
             except OSError:
                 pass
             for path in paths:
-                result = subprocess.run([sys.executable, str(path), "--sbom", str(source)], capture_output=True, text=True, encoding="utf-8", timeout=15)
+                command = [sys.executable, str(path), "--archive", str(archive), "--sbom", str(sbom)]
+                result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=15)
                 self.assertEqual(0, result.returncode, result.stderr)
                 report = json.loads(result.stdout)
+                self.assertTrue(report["complete"])
+                names = [row["name"] for image in report["images"] for row in image["components"]]
+                self.assertEqual(["sharp"], names)
+                self.assertEqual("sha256:" + hashlib.sha256(sbom.read_bytes()).hexdigest(),
+                                 report["sboms"][0]["artifact_digest"])
                 self.assertEqual(hashlib.sha256(copied.read_bytes()).hexdigest(), report["tool"]["executable_sha256"])
 
     def test_incomplete_inventory_receipt_links_exact_export(self):
